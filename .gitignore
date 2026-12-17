@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets: only the example file is shared
+.env
+.env.*
+!.env.example
+
+# Downloaded datasets and model files
+/db/data/
+.cache/
+
+# Logs
+*.log
+
+# Editor and OS files
+.vscode/
+Thumbs.db
+.DS_Store

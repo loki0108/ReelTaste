@@ -1,0 +1,5 @@
+# LF everywhere, so scripts also run inside Linux containers
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
