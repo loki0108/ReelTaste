@@ -19,6 +19,7 @@ cp .env.example .env
 docker compose up -d --wait
 cd backend
 npm install
+npm run migrate
 npm run dev
 ```
 
@@ -28,8 +29,8 @@ Then open http://127.0.0.1:3000/health
 
 | Folder | Contents |
 |---|---|
-| `backend/` | REST API |
-| `db/` | SQL files |
+| `backend/` | REST API and scripts |
+| `db/` | SQL migrations |
 | `frontend/` | React app (coming later) |
 
 ## Credits
