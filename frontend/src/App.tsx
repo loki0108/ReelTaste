@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router";
 import { callApi, SESSION_EXPIRED } from "./api.ts";
+import { DiaryPage } from "./pages/DiaryPage.tsx";
+import { DirectorPage } from "./pages/DirectorPage.tsx";
+import { ListPage } from "./pages/ListPage.tsx";
+import { ListsPage } from "./pages/ListsPage.tsx";
 import { LoginPage } from "./pages/LoginPage.tsx";
 import { MoviePage } from "./pages/MoviePage.tsx";
 import { SearchPage } from "./pages/SearchPage.tsx";
@@ -62,6 +66,10 @@ export function App() {
         <Routes>
           <Route path="/" element={<SearchPage />} />
           <Route path="/movies/:id" element={<MoviePage />} />
+          <Route path="/diary" element={<DiaryPage />} />
+          <Route path="/lists" element={<ListsPage />} />
+          <Route path="/lists/:id" element={<ListPage />} />
+          <Route path="/directors/:id" element={<DirectorPage />} />
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
       </main>
