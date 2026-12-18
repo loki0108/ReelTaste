@@ -10,6 +10,7 @@
     "dev": "node --env-file=../.env --watch src/server.ts",
     "migrate": "node --env-file=../.env src/scripts/migrate.ts",
     "import:movielens": "node --env-file=../.env src/scripts/import-movielens.ts",
+    "import:tmdb": "node --env-file=../.env src/scripts/import-tmdb.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "start": "node dist/server.js"
