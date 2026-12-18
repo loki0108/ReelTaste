@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import { requireLogin } from "./auth/require-login.ts";
 import { registerAccountRoutes, registerAuthRoutes } from "./routes/auth.ts";
 import { registerDiaryRoutes } from "./routes/diary.ts";
+import { registerDirectorRoutes } from "./routes/directors.ts";
 import { registerListRoutes } from "./routes/lists.ts";
 import { registerMovieRoutes } from "./routes/movies.ts";
 
@@ -51,6 +52,7 @@ export function buildApp(pool: Pool, { logger = true } = {}): FastifyInstance {
     registerMovieRoutes(privateApp, pool);
     registerDiaryRoutes(privateApp, pool);
     registerListRoutes(privateApp, pool);
+    registerDirectorRoutes(privateApp, pool);
   });
 
   return app;

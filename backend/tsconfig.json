@@ -4,8 +4,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "types": ["node"],
-    "rootDir": "src",
-    "outDir": "dist",
+    "noEmit": true,
 
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -16,5 +15,5 @@
 
     "skipLibCheck": true
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

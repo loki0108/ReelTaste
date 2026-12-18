@@ -12,7 +12,8 @@
     "import:movielens": "node --env-file=../.env src/scripts/import-movielens.ts",
     "import:tmdb": "node --env-file=../.env src/scripts/import-tmdb.ts",
     "typecheck": "tsc --noEmit",
-    "build": "tsc",
+    "test": "node --env-file=../.env --test --test-concurrency=1 test/*.test.ts",
+    "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js"
   },
   "dependencies": {
