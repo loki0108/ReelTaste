@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node --env-file=../.env --watch src/server.ts",
+    "dev": "node --env-file=../.env --watch --watch-preserve-output src/server.ts",
     "migrate": "node --env-file=../.env src/scripts/migrate.ts",
     "import:movielens": "node --env-file=../.env src/scripts/import-movielens.ts",
     "import:tmdb": "node --env-file=../.env src/scripts/import-tmdb.ts",
@@ -16,6 +16,7 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
     "csv-parse": "^7.0.3",
     "fastify": "^5.12.10",
     "pg": "^8.23.1"
