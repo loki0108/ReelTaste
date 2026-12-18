@@ -9,11 +9,13 @@
   "scripts": {
     "dev": "node --env-file=../.env --watch src/server.ts",
     "migrate": "node --env-file=../.env src/scripts/migrate.ts",
+    "import:movielens": "node --env-file=../.env src/scripts/import-movielens.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "csv-parse": "^7.0.3",
     "fastify": "^5.12.10",
     "pg": "^8.23.1"
   },
