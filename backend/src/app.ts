@@ -3,12 +3,25 @@ import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { requireLogin } from "./auth/require-login.ts";
 import { registerAccountRoutes, registerAuthRoutes } from "./routes/auth.ts";
+import { registerDiaryRoutes } from "./routes/diary.ts";
+import { registerListRoutes } from "./routes/lists.ts";
+import { registerMovieRoutes } from "./routes/movies.ts";
+
+// Standard SQL error codes
+const UNIQUE_VIOLATION = "23505";
+const FOREIGN_KEY_VIOLATION = "23503";
 
 // Separate from server.ts so tests can use the app without opening a port
 export function buildApp(pool: Pool, { logger = true } = {}): FastifyInstance {
   const app = Fastify({ logger });
 
   app.setErrorHandler<FastifyError>((err, request, reply) => {
+    if (err.code === UNIQUE_VIOLATION) {
+      return reply.code(409).send({ message: "Already exists" });
+    }
+    if (err.code === FOREIGN_KEY_VIOLATION) {
+      return reply.code(404).send({ message: "Movie not found" });
+    }
     if (err.statusCode && err.statusCode < 500) {
       return reply.code(err.statusCode).send({ message: err.message });
     }
@@ -35,6 +48,9 @@ export function buildApp(pool: Pool, { logger = true } = {}): FastifyInstance {
   app.register(async (privateApp) => {
     requireLogin(privateApp, pool);
     registerAccountRoutes(privateApp, pool);
+    registerMovieRoutes(privateApp, pool);
+    registerDiaryRoutes(privateApp, pool);
+    registerListRoutes(privateApp, pool);
   });
 
   return app;
