@@ -3,10 +3,10 @@ import { after, before, test } from "node:test";
 import { buildApp } from "../src/app.ts";
 import { withTransaction } from "../src/db.ts";
 import { recommend } from "../src/recommender.ts";
-import { createTestDatabase, registerUser } from "./helpers.ts";
+import { createTestDatabase, fakeEmbed, registerUser } from "./helpers.ts";
 
 const pool = await createTestDatabase();
-const app = buildApp(pool, { logger: false });
+const app = buildApp(pool, fakeEmbed, { logger: false });
 
 // Ids follow the insert order below
 const LIKED = 1;

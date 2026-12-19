@@ -1,9 +1,10 @@
 import { buildApp } from "./app.ts";
 import { config } from "./config.ts";
 import { createPool } from "./db.ts";
+import { embedLocally } from "./embedder.ts";
 
 const pool = createPool(config.databaseUrl);
-const app = buildApp(pool);
+const app = buildApp(pool, embedLocally);
 
 app.addHook("onClose", async () => {
   await pool.end();

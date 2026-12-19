@@ -11,6 +11,7 @@
     "migrate": "node --env-file=../.env src/scripts/migrate.ts",
     "import:movielens": "node --env-file=../.env src/scripts/import-movielens.ts",
     "import:tmdb": "node --env-file=../.env src/scripts/import-tmdb.ts",
+    "embed": "node --env-file=../.env src/scripts/embed.ts",
     "evaluate": "node --env-file=../.env src/scripts/evaluate.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --env-file=../.env --test --test-concurrency=1 test/*.test.ts",
@@ -19,6 +20,7 @@
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",
+    "@huggingface/transformers": "^4.3.2",
     "csv-parse": "^7.0.3",
     "fastify": "^5.12.10",
     "pg": "^8.23.1"

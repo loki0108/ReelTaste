@@ -6,6 +6,9 @@ export const TOP_N = 10;
 const MIN_LIKED_FILMS = 5;
 const HELD_OUT_SHARE = 0.2;
 
+// The usual value; stops the first few places from deciding everything
+const RANK_OFFSET = 60;
+
 export type Split = "test" | "validation";
 
 // Returns movie ids, best first. Must learn from training_ratings only
@@ -123,6 +126,27 @@ export const popularity: Method = async (client, userId) => {
   );
   return rows.map((row) => row.movie_id);
 };
+
+// Merges two ranked lists by position, because their scores are on different
+// scales (reciprocal rank fusion). The weight is the second list's share
+export function fuseRankings(
+  first: number[],
+  second: number[],
+  secondWeight: number,
+): number[] {
+  const scores = new Map<number, number>();
+  const add = (ids: number[], weight: number) =>
+    ids.forEach((id, index) => {
+      const points = weight / (RANK_OFFSET + index + 1);
+      scores.set(id, (scores.get(id) ?? 0) + points);
+    });
+  add(first, 1 - secondWeight);
+  add(second, secondWeight);
+
+  return [...scores]
+    .sort(([idA, a], [idB, b]) => b - a || idA - idB)
+    .map(([id]) => id);
+}
 
 // Precision always divides by TOP_N, so returning fewer films never helps
 export function calculateMetrics(

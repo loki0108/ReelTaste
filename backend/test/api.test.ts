@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { buildApp } from "../src/app.ts";
-import { createTestDatabase, registerUser } from "./helpers.ts";
+import { createTestDatabase, fakeEmbed, registerUser } from "./helpers.ts";
 
 const pool = await createTestDatabase();
-const app = buildApp(pool, { logger: false });
+const app = buildApp(pool, fakeEmbed, { logger: false });
 
 let alice: Awaited<ReturnType<typeof registerUser>>;
 let bob: typeof alice;

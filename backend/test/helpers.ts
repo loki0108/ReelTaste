@@ -3,6 +3,7 @@ import type { FastifyInstance, InjectOptions } from "fastify";
 import type { Pool } from "pg";
 import { config } from "../src/config.ts";
 import { createPool } from "../src/db.ts";
+import type { Embed } from "../src/embedder.ts";
 import { migrate } from "../src/migrations.ts";
 
 const TEST_DATABASE = "reeltaste_test";
@@ -20,6 +21,20 @@ export async function createTestDatabase(): Promise<Pool> {
   await migrate(pool);
   return pool;
 }
+
+const THEMES = ["space", "heist", "romance"];
+
+// Stands in for the real model: one number per theme word, so texts that share
+// a theme are close. The last number keeps a text without any from being zero
+export const fakeEmbed: Embed = async (texts) =>
+  texts.map((text) => {
+    const embedding = new Array<number>(384).fill(0);
+    THEMES.forEach((theme, i) => {
+      embedding[i] = text.toLowerCase().split(theme).length - 1;
+    });
+    embedding[383] = 0.1;
+    return embedding;
+  });
 
 type Method = "GET" | "POST" | "DELETE";
 

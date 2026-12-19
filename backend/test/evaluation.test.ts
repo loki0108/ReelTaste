@@ -4,6 +4,7 @@ import type { PoolClient } from "pg";
 import {
   calculateMetrics,
   evaluate,
+  fuseRankings,
   popularity,
   type Split,
   withSplit,
@@ -72,6 +73,14 @@ test("metrics match an example worked out by hand", () => {
   assert.ok(Math.abs(metrics.recall - (2 / 3 + 1) / 3) < 1e-9);
   // Films 1-10 and 20: 11 of 44
   assert.equal(metrics.coverage, 0.25);
+});
+
+test("fused rankings match an example worked out by hand", () => {
+  // Equal weights: 2 is in both lists and wins, then 1 (first) beats 3 (second)
+  assert.deepEqual(fuseRankings([1, 2], [2, 3], 0.5), [2, 1, 3]);
+  // A weight of 0 or 1 puts that list's own order first
+  assert.deepEqual(fuseRankings([1, 2], [2, 3], 0), [1, 2, 3]);
+  assert.deepEqual(fuseRankings([1, 2], [2, 3], 1), [2, 3, 1]);
 });
 
 test("holds out 20% of liked films, from users with at least five", async () => {

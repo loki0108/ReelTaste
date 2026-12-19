@@ -9,15 +9,22 @@ export function SearchPage() {
   // Kept in the URL, so Back and refresh return to the same results
   const [params, setParams] = useSearchParams();
   const term = params.get("q") ?? "";
+  const byVibe = params.get("mode") === "vibe";
   const query = term ? `?search=${encodeURIComponent(term)}` : null;
 
-  const movies = useApi<MovieSummary[]>(query && `/movies${query}`);
-  const directors = useApi<DirectorSummary[]>(query && `/directors${query}`);
+  const movies = useApi<MovieSummary[]>(
+    query && `/movies${byVibe ? "/vibe" : ""}${query}`,
+  );
+  const directors = useApi<DirectorSummary[]>(
+    byVibe ? null : query && `/directors${query}`,
+  );
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const q = String(new FormData(event.currentTarget).get("q")).trim();
-    setParams(q ? { q } : {});
+    const form = new FormData(event.currentTarget);
+    const q = String(form.get("q")).trim();
+    const vibe = form.get("mode") === "vibe";
+    setParams({ ...(q && { q }), ...(vibe && { mode: "vibe" }) });
   }
 
   return (
@@ -30,15 +37,39 @@ export function SearchPage() {
           type="search"
           defaultValue={term}
           maxLength={100}
-          placeholder="A film or director"
-          aria-label="Search films and directors"
+          placeholder={
+            byVibe
+              ? "slow-burn sci-fi like Arrival but darker"
+              : "A film or director"
+          }
+          aria-label={
+            byVibe ? "Describe a film" : "Search films and directors"
+          }
           autoFocus
         />
         <button type="submit">Search</button>
+        <fieldset>
+          <legend>Search by</legend>
+          {["title", "vibe"].map((mode) => (
+            <label key={mode}>
+              <input
+                type="radio"
+                name="mode"
+                value={mode}
+                checked={byVibe === (mode === "vibe")}
+                onChange={(event) => event.currentTarget.form?.requestSubmit()}
+              />
+              {mode === "vibe" ? "Vibe" : "Title or director"}
+            </label>
+          ))}
+        </fieldset>
       </form>
 
       {!term && <ForYou />}
 
+      {query && !movies.data && !movies.error && (
+        <p className="muted">Searching…</p>
+      )}
       {movies.error && <p className="error">{movies.error}</p>}
 
       {directors.data && directors.data.length > 0 && (
@@ -63,7 +94,11 @@ export function SearchPage() {
           {movies.data.length > 0 ? (
             <MovieGrid movies={movies.data} />
           ) : (
-            <p>No films match “{term}”. Try part of the title.</p>
+            <p>
+              {byVibe
+                ? "Vibe search isn't set up yet: no films have been embedded."
+                : `No films match “${term}”. Try part of the title.`}
+            </p>
           )}
         </section>
       )}

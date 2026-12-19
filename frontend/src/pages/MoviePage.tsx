@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router";
 import { useApi } from "../api.ts";
 import { AddToList } from "../components/AddToList.tsx";
 import { LogForm } from "../components/LogForm.tsx";
+import { MoreLikeThis } from "../components/MoreLikeThis.tsx";
 import { Poster } from "../components/Poster.tsx";
 import { Stars } from "../components/Stars.tsx";
 import type { MovieDetails } from "../types.ts";
@@ -91,6 +92,8 @@ export function MoviePage() {
             </ul>
           </section>
         )}
+
+        <MoreLikeThis movieId={movie.id} />
       </div>
     </div>
   );

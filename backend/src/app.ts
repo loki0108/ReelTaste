@@ -2,6 +2,7 @@ import cookie from "@fastify/cookie";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { requireLogin } from "./auth/require-login.ts";
+import type { Embed } from "./embedder.ts";
 import { registerAccountRoutes, registerAuthRoutes } from "./routes/auth.ts";
 import { registerDiaryRoutes } from "./routes/diary.ts";
 import { registerDirectorRoutes } from "./routes/directors.ts";
@@ -14,7 +15,11 @@ const UNIQUE_VIOLATION = "23505";
 const FOREIGN_KEY_VIOLATION = "23503";
 
 // Separate from server.ts so tests can use the app without opening a port
-export function buildApp(pool: Pool, { logger = true } = {}): FastifyInstance {
+export function buildApp(
+  pool: Pool,
+  embed: Embed,
+  { logger = true } = {},
+): FastifyInstance {
   const app = Fastify({ logger });
 
   app.setErrorHandler<FastifyError>((err, request, reply) => {
@@ -50,7 +55,7 @@ export function buildApp(pool: Pool, { logger = true } = {}): FastifyInstance {
   app.register(async (privateApp) => {
     requireLogin(privateApp, pool);
     registerAccountRoutes(privateApp, pool);
-    registerMovieRoutes(privateApp, pool);
+    registerMovieRoutes(privateApp, pool, embed);
     registerDiaryRoutes(privateApp, pool);
     registerListRoutes(privateApp, pool);
     registerDirectorRoutes(privateApp, pool);

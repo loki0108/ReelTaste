@@ -1,7 +1,9 @@
 import { config } from "../config.ts";
 import { createPool } from "../db.ts";
+import { recommendByEmbedding } from "../embeddings.ts";
 import {
   evaluate,
+  fuseRankings,
   type Method,
   popularity,
   TOP_N,
@@ -9,10 +11,19 @@ import {
 } from "../evaluation.ts";
 import { recommend } from "../recommender.ts";
 
-function collaborativeFiltering(popularityPenalty?: number): Method {
+// How far down each list the hybrid looks for films
+const HYBRID_CANDIDATES = 100;
+
+// The embeddings' share of the hybrid. Chosen with --tune
+const EMBEDDING_WEIGHT = 0.1;
+
+function collaborativeFiltering(
+  popularityPenalty?: number,
+  limit = TOP_N,
+): Method {
   return async (client, userId) => {
     const movies = await recommend(client, userId, {
-      limit: TOP_N,
+      limit,
       ratingsTable: "training_ratings",
       popularityPenalty,
     });
@@ -20,19 +31,38 @@ function collaborativeFiltering(popularityPenalty?: number): Method {
   };
 }
 
+const embeddings: Method = (client, userId) =>
+  recommendByEmbedding(client, userId, TOP_N);
+
+function hybrid(embeddingWeight: number): Method {
+  const likedByFans = collaborativeFiltering(undefined, HYBRID_CANDIDATES);
+  return async (client, userId) =>
+    fuseRankings(
+      await likedByFans(client, userId),
+      await recommendByEmbedding(client, userId, HYBRID_CANDIDATES),
+      embeddingWeight,
+    ).slice(0, TOP_N);
+}
+
 // To evaluate another method, add it here
 const methods: Record<string, Method> = {
   Popularity: popularity,
   "Collaborative filtering": collaborativeFiltering(),
+  Embeddings: embeddings,
+  Hybrid: hybrid(EMBEDDING_WEIGHT),
 };
 
 // Settings to compare with --tune, on the validation split only
-const candidates: Record<string, Method> = Object.fromEntries(
-  [0.5, 0.6, 0.7, 0.8].map((penalty) => [
+const candidates: Record<string, Method> = Object.fromEntries([
+  ...[0.5, 0.6, 0.7, 0.8].map((penalty) => [
     `Popularity penalty ${penalty}`,
     collaborativeFiltering(penalty),
   ]),
-);
+  ...[0.1, 0.25, 0.5, 0.75].map((weight) => [
+    `Hybrid, embedding weight ${weight}`,
+    hybrid(weight),
+  ]),
+]);
 
 const tuning = process.argv.includes("--tune");
 const split = tuning ? "validation" : "test";

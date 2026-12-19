@@ -1,8 +1,17 @@
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
+import type { Embed } from "../embedder.ts";
+import { moreLikeThis, searchByVibe } from "../embeddings.ts";
 import { escapeLike, idParams, searchQuery } from "../schemas.ts";
 
-export function registerMovieRoutes(app: FastifyInstance, pool: Pool): void {
+const VIBE_RESULTS = 20;
+const SIMILAR_FILMS = 5;
+
+export function registerMovieRoutes(
+  app: FastifyInstance,
+  pool: Pool,
+  embed: Embed,
+): void {
   app.get<{ Querystring: { search: string } }>(
     "/api/movies",
     { schema: { querystring: searchQuery } },
@@ -27,6 +36,19 @@ export function registerMovieRoutes(app: FastifyInstance, pool: Pool): void {
       );
       return rows;
     },
+  );
+
+  app.get<{ Querystring: { search: string } }>(
+    "/api/movies/vibe",
+    { schema: { querystring: searchQuery } },
+    (request) =>
+      searchByVibe(pool, embed, request.query.search.trim(), VIBE_RESULTS),
+  );
+
+  app.get<{ Params: { id: number } }>(
+    "/api/movies/:id/similar",
+    { schema: { params: idParams } },
+    (request) => moreLikeThis(pool, request.params.id, SIMILAR_FILMS),
   );
 
   app.get<{ Params: { id: number } }>(
