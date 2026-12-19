@@ -6,6 +6,10 @@ const MIN_SHARED_FANS = 5;
 // Similarity is cut in half at this many shared fans, and less above it
 const SHRINKAGE = 10;
 
+// 0.5 is plain cosine similarity; higher values push blockbusters down.
+// Chosen with npm run evaluate -- --tune
+const POPULARITY_PENALTY = 0.8;
+
 export type Recommendation = {
   id: number;
   title: string;
@@ -19,6 +23,7 @@ type Options = {
   // The offline evaluation passes its training split here. Table names can't
   // be query parameters, so only these fixed names are allowed into the SQL
   ratingsTable?: "ratings" | "training_ratings";
+  popularityPenalty?: number;
 };
 
 // Item-based collaborative filtering: films liked by the people who liked the
@@ -27,7 +32,11 @@ type Options = {
 export async function recommend(
   db: Pool | PoolClient,
   userId: number,
-  { limit, ratingsTable = "ratings" }: Options,
+  {
+    limit,
+    ratingsTable = "ratings",
+    popularityPenalty = POPULARITY_PENALTY,
+  }: Options,
 ): Promise<Recommendation[]> {
   const { rows } = await db.query<Recommendation>(
     `WITH likes AS (
@@ -63,14 +72,15 @@ export async function recommend(
        GROUP BY mine.movie_id, mine.rating, other.movie_id
        HAVING COUNT(*) >= $2
      ),
-     -- Cosine similarity, shrunk when few fans are shared.
+     -- Cosine similarity with an adjustable penalty for popular films,
+     -- shrunk when few fans are shared.
      -- rating - 3 makes a 5-star film count twice as much as a 4-star one
      points AS (
        SELECT s.movie_id,
               s.liked_id,
               s.rating,
               (s.rating - 3)
-                * s.fans / SQRT(a.fans * b.fans)
+                * s.fans / (SQRT(a.fans) * POWER(b.fans, CAST($5 AS DOUBLE PRECISION)))
                 * s.fans / (s.fans + $3) AS points
        FROM shared s
        JOIN fan_counts a ON a.movie_id = s.liked_id
@@ -101,7 +111,7 @@ export async function recommend(
      WHERE ranked.reason_rank = 1
      ORDER BY ranked.score DESC, m.id
      LIMIT $4`,
-    [userId, MIN_SHARED_FANS, SHRINKAGE, limit],
+    [userId, MIN_SHARED_FANS, SHRINKAGE, limit, popularityPenalty],
   );
   return rows;
 }

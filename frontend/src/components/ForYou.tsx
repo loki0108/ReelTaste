@@ -26,7 +26,7 @@ export function ForYou() {
             movies={picks.data}
             renderExtra={({ because }) => (
               <span className="muted">
-                Because you rated {because.title} {because.rating} stars
+                Fans of {because.title} also liked this
               </span>
             )}
           />
