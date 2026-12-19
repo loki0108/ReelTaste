@@ -7,6 +7,7 @@ import { registerDiaryRoutes } from "./routes/diary.ts";
 import { registerDirectorRoutes } from "./routes/directors.ts";
 import { registerListRoutes } from "./routes/lists.ts";
 import { registerMovieRoutes } from "./routes/movies.ts";
+import { registerRecommendationRoutes } from "./routes/recommendations.ts";
 
 // Standard SQL error codes
 const UNIQUE_VIOLATION = "23505";
@@ -53,6 +54,7 @@ export function buildApp(pool: Pool, { logger = true } = {}): FastifyInstance {
     registerDiaryRoutes(privateApp, pool);
     registerListRoutes(privateApp, pool);
     registerDirectorRoutes(privateApp, pool);
+    registerRecommendationRoutes(privateApp, pool);
   });
 
   return app;

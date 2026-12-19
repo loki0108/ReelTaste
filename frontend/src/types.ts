@@ -65,3 +65,20 @@ export type ListDetails = {
   description: string | null;
   movies: MovieSummary[];
 };
+
+export type Recommendation = MovieSummary & {
+  because: { id: number; title: string; rating: number };
+};
+
+export type Trait = {
+  id: number;
+  name: string;
+  filmCount: number;
+  averageRating: number;
+};
+
+export type TasteProfile = {
+  genres: Trait[];
+  directors: Trait[];
+  decades: Trait[];
+};

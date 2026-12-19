@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useApi } from "../api.ts";
+import { ForYou } from "../components/ForYou.tsx";
 import { MovieGrid } from "../components/MovieGrid.tsx";
 import type { DirectorSummary, MovieSummary } from "../types.ts";
 
@@ -35,6 +36,8 @@ export function SearchPage() {
         />
         <button type="submit">Search</button>
       </form>
+
+      {!term && <ForYou />}
 
       {movies.error && <p className="error">{movies.error}</p>}
 

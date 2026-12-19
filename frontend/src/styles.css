@@ -401,6 +401,15 @@ button:hover {
   border-top: 1px solid var(--line);
 }
 
+/* Taste profile */
+
+.taste {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px 40px;
+  align-items: start;
+}
+
 /* Director page */
 
 .trend {
