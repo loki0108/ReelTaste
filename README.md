@@ -52,11 +52,13 @@ Then open http://127.0.0.1:3000/health
 
 ## Vibe search
 
-Each film's title, genres and overview are turned into a 384-number vector, and so is the search text. The closest films by cosine similarity are the results. "More like this" compares a film's own vector with the others.
+Each film's genres and overview are turned into a 384-number vector, and so is the search text. The closest films by cosine similarity are the results. "More like this" compares a film's own vector with the others.
 
 The search compares all 9,742 films, with no index: a search takes about 16 ms once the model is loaded, so an approximate index would lose accuracy for no real gain.
 
-The model matches words and topics well, but it ignores "not" and "without", and films with a search word in the title often rank too high.
+Titles are left out on purpose. With them, films matched on title words alone: Fight Club led to Fist Fight, and "lonely robot falls in love" put In a Lonely Place above A.I. Artificial Intelligence. A title is only used for the 122 films with no genres or overview.
+
+The model matches topics well, but it ignores "not" and "without", barely notices moods such as "slow-burn", and doesn't recognise film names in a search.
 
 ## Evaluation
 
@@ -66,10 +68,10 @@ How often do the top 10 recommendations contain films a user really liked?
 |---|---|---|---|---|
 | Popularity | 0.1247 | 0.0951 | 0.7% | 603 |
 | Collaborative filtering | 0.1852 | 0.1754 | 3.3% | 603 |
-| Embeddings | 0.0050 | 0.0044 | 6.1% | 603 |
-| Hybrid | 0.1862 | 0.1766 | 3.4% | 603 |
+| Embeddings | 0.0041 | 0.0032 | 6.1% | 603 |
+| Hybrid | 0.1866 | 0.1770 | 3.3% | 603 |
 
-**The hybrid is not a meaningful win.** It found 1,123 hidden favourites against 1,117 for collaborative filtering: better for 10 users, worse for 4 and the same for 589. The app therefore keeps collaborative filtering, which can also explain each pick.
+**The hybrid is not a meaningful win.** It found 1,125 hidden favourites against 1,117 for collaborative filtering, which is under 1% more: better for 8 users, worse for none and the same for 595. The app therefore keeps collaborative filtering, which can also explain each pick.
 
 Embeddings alone do badly here. They know what a film is about, but not whether people like it, so they often pick obscure films that few MovieLens users have rated.
 
@@ -97,10 +99,10 @@ The second is how much the embeddings count in the hybrid. The weight with the b
 
 | Embedding weight | Precision@10 | Recall@10 | Coverage | Users |
 |---|---|---|---|---|
-| **0.1 (used)** | 0.1259 | 0.1615 | 3.2% | 599 |
-| 0.25 | 0.1254 | 0.1605 | 3.3% | 599 |
-| 0.5 | 0.0758 | 0.1009 | 6.3% | 599 |
-| 0.75 | 0.0110 | 0.0211 | 6.9% | 599 |
+| **0.1 (used)** | 0.1252 | 0.1597 | 3.2% | 599 |
+| 0.25 | 0.1247 | 0.1594 | 3.3% | 599 |
+| 0.5 | 0.0745 | 0.0987 | 6.5% | 599 |
+| 0.75 | 0.0083 | 0.0146 | 7.1% | 599 |
 
 To reproduce these tables, run these in `backend/`. Each takes a few minutes:
 
