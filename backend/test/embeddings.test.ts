@@ -47,13 +47,14 @@ after(async () => {
   await pool.end();
 });
 
-test("a film's text has its title, genres and overview, if known", () => {
+test("a film's text is its genres and overview, or else its title", () => {
   const film = { id: 1, title: "Heat", genres: "Action, Crime" };
   assert.equal(
     movieText({ ...film, overview: "A heist." }),
-    "Heat. Action, Crime. A heist.",
+    "Action, Crime. A heist.",
   );
-  assert.equal(movieText({ ...film, overview: null }), "Heat. Action, Crime");
+  assert.equal(movieText({ ...film, overview: null }), "Action, Crime");
+  assert.equal(movieText({ ...film, genres: null, overview: null }), "Heat");
 });
 
 test("searches are empty before any film is embedded", async () => {

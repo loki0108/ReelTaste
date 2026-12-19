@@ -18,8 +18,10 @@ type PendingMovie = {
 // pgvector reads vectors as text in the same format as a JSON array
 const toVector = (embedding: number[]) => JSON.stringify(embedding);
 
+// Leaves the title out: with it, films matched on title words alone, so Fight
+// Club led to Fist Fight. It's only used when nothing else is known
 export function movieText({ title, genres, overview }: PendingMovie): string {
-  return [title, genres, overview].filter(Boolean).join(". ");
+  return [genres, overview].filter(Boolean).join(". ") || title;
 }
 
 // Embeds the films that have no vector yet, so a stopped run can be resumed
