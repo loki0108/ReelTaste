@@ -25,7 +25,7 @@ export function ListPage() {
     try {
       await callApi("DELETE", `/lists/${id}`);
       // Replace, so Back doesn't return to a list that no longer exists
-      navigate("/lists", { replace: true });
+      await navigate("/lists", { replace: true });
     } catch (err) {
       setActionError(errorMessage(err));
     }
@@ -48,7 +48,7 @@ export function ListPage() {
               type="button"
               className="link-button"
               aria-label={`Remove ${movie.title} from this list`}
-              onClick={() => removeMovie(movie.id)}
+              onClick={() => void removeMovie(movie.id)}
             >
               Remove
             </button>
@@ -61,7 +61,7 @@ export function ListPage() {
         </p>
       )}
 
-      <button type="button" onClick={() => deleteList(list.name)}>
+      <button type="button" onClick={() => void deleteList(list.name)}>
         Delete list
       </button>
     </>

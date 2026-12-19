@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router";
-import { callApi, SESSION_EXPIRED } from "./api.ts";
+import { callApi, errorMessage, SESSION_EXPIRED } from "./api.ts";
 import { DiaryPage } from "./pages/DiaryPage.tsx";
 import { DirectorPage } from "./pages/DirectorPage.tsx";
 import { ListPage } from "./pages/ListPage.tsx";
@@ -8,6 +8,7 @@ import { ListsPage } from "./pages/ListsPage.tsx";
 import { LoginPage } from "./pages/LoginPage.tsx";
 import { MoviePage } from "./pages/MoviePage.tsx";
 import { SearchPage } from "./pages/SearchPage.tsx";
+import tmdbLogo from "./tmdb.svg";
 
 type Session =
   | { status: "checking" }
@@ -29,8 +30,12 @@ export function App() {
   }, []);
 
   async function logOut() {
-    await callApi("POST", "/auth/logout");
-    setSession({ status: "guest" });
+    try {
+      await callApi("POST", "/auth/logout");
+      setSession({ status: "guest" });
+    } catch (err) {
+      window.alert(`You are still logged in. ${errorMessage(err)}`);
+    }
   }
 
   if (session.status === "checking") return null;
@@ -56,7 +61,7 @@ export function App() {
         </nav>
         <div className="account">
           <span>{session.username}</span>
-          <button type="button" className="link-button" onClick={logOut}>
+          <button type="button" className="link-button" onClick={() => void logOut()}>
             Log out
           </button>
         </div>
@@ -75,9 +80,15 @@ export function App() {
       </main>
 
       <footer className="site-footer">
-        This product uses the <a href="https://www.themoviedb.org">TMDB</a> API
-        but is not endorsed or certified by TMDB. Ratings from{" "}
-        <a href="https://grouplens.org/datasets/movielens/">MovieLens</a>.
+        <h2>Credits</h2>
+        <a href="https://www.themoviedb.org">
+          <img src={tmdbLogo} alt="TMDB" width="166" height="12" />
+        </a>
+        <p>
+          This website uses TMDB and the TMDB APIs but is not endorsed,
+          certified, or otherwise approved by TMDB. Ratings from{" "}
+          <a href="https://grouplens.org/datasets/movielens/">MovieLens</a>.
+        </p>
       </footer>
     </>
   );

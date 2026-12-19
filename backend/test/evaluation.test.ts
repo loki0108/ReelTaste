@@ -116,8 +116,10 @@ test("real ratings can't be changed during an evaluation", async () => {
     withSplit(pool, "test", (client) => client.query("DELETE FROM ratings")),
     /read-only transaction/,
   );
-  const { rows } = await pool.query("SELECT COUNT(*) AS total FROM ratings");
-  assert.equal(rows[0].total, 33);
+  const { rows } = await pool.query<{ total: number }>(
+    "SELECT COUNT(*) AS total FROM ratings",
+  );
+  assert.equal(rows[0]?.total, 33);
 });
 
 test("popularity skips films the user already rated", async () => {

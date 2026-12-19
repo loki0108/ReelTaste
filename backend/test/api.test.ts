@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { buildApp } from "../src/app.ts";
+import { secureCookies } from "../src/config.ts";
 import { createTestDatabase, fakeEmbed, registerUser } from "./helpers.ts";
 
 const pool = await createTestDatabase();
@@ -58,6 +59,15 @@ test("login rejects a wrong password", async () => {
   assert.equal(response.statusCode, 401);
 });
 
+test("production cookies are Secure unless turned off on purpose", () => {
+  assert.equal(secureCookies({ NODE_ENV: "production" }), true);
+  assert.equal(
+    secureCookies({ NODE_ENV: "production", COOKIE_SECURE: "false" }),
+    false,
+  );
+  assert.equal(secureCookies({}), false);
+});
+
 test("logout ends the session", async () => {
   const carol = await registerUser(app, "carol");
   assert.equal((await carol("GET", "/api/auth/me")).statusCode, 200);
@@ -68,14 +78,15 @@ test("logout ends the session", async () => {
 test("search treats % as text, not as a wildcard", async () => {
   const response = await alice("GET", "/api/movies?search=%25");
   assert.deepEqual(
-    response.json().map((movie: { title: string }) => movie.title),
+    response.json<{ title: string }[]>().map((movie) => movie.title),
     ["100% Wolf"],
   );
 });
 
 test("current rating follows the latest rated viewing", async () => {
   const myRating = async () =>
-    (await alice("GET", "/api/movies/4")).json().myRating;
+    (await alice("GET", "/api/movies/4")).json<{ myRating: number }>()
+      .myRating;
 
   const latest = await alice("POST", "/api/diary", {
     movieId: 4,
@@ -92,7 +103,7 @@ test("current rating follows the latest rated viewing", async () => {
   });
   assert.equal(await myRating(), 4.5);
 
-  await alice("DELETE", `/api/diary/${latest.json().id}`);
+  await alice("DELETE", `/api/diary/${latest.json<{ id: number }>().id}`);
   assert.equal(await myRating(), 2);
 });
 
@@ -116,9 +127,9 @@ test("users can't see or delete each other's data", async () => {
 
   assert.deepEqual((await bob("GET", "/api/diary")).json(), []);
   const attempts = await Promise.all([
-    bob("DELETE", `/api/diary/${entry.json().id}`),
-    bob("GET", `/api/lists/${list.json().id}`),
-    bob("DELETE", `/api/lists/${list.json().id}`),
+    bob("DELETE", `/api/diary/${entry.json<{ id: number }>().id}`),
+    bob("GET", `/api/lists/${list.json<{ id: number }>().id}`),
+    bob("DELETE", `/api/lists/${list.json<{ id: number }>().id}`),
   ]);
   assert.deepEqual(
     attempts.map((response) => response.statusCode),
@@ -127,26 +138,33 @@ test("users can't see or delete each other's data", async () => {
 });
 
 test("lists keep the order movies were added in, without duplicates", async () => {
-  const { id } = (await bob("POST", "/api/lists", { name: "Favourites" })).json();
+  const created = await bob("POST", "/api/lists", { name: "Favourites" });
+  const { id } = created.json<{ id: number }>();
   const url = `/api/lists/${id}/movies`;
 
   await bob("POST", url, { movieId: 3 });
   await bob("POST", url, { movieId: 1 });
   assert.equal((await bob("POST", url, { movieId: 1 })).statusCode, 409);
 
-  const { movies } = (await bob("GET", `/api/lists/${id}`)).json();
+  const list = await bob("GET", `/api/lists/${id}`);
+  const { movies } = list.json<{ movies: { id: number }[] }>();
   assert.deepEqual(
-    movies.map((movie: { id: number }) => movie.id),
+    movies.map((movie) => movie.id),
     [3, 1],
   );
 });
 
 test("director stats: trend, best decade and collaborators", async () => {
-  const director = (await alice("GET", "/api/directors/1")).json();
+  const response = await alice("GET", "/api/directors/1");
+  const director = response.json<{
+    films: { trend: number }[];
+    bestDecade: number;
+    collaborators: unknown[];
+  }>();
 
   // Averages are 4, 5, 5, so the running averages are 4, 4.5, 4.67
   assert.deepEqual(
-    director.films.map((film: { trend: number }) => film.trend),
+    director.films.map((film) => film.trend),
     [4, 4.5, 4.67],
   );
 

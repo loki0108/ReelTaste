@@ -20,7 +20,7 @@ type RatingRow = {
 
 async function readCsv<T>(file: string): Promise<T[]> {
   const text = await readFile(path.join(dataDir, file), "utf8");
-  return parse(text, { columns: true, skip_empty_lines: true }) as T[];
+  return parse<T>(text, { columns: true, skip_empty_lines: true });
 }
 
 // "Arrival (2016)" -> title "Arrival", year 2016

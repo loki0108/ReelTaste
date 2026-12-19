@@ -1,0 +1,8 @@
+# Only what backend/Dockerfile copies, so secrets and data can't slip in
+*
+!backend/package.json
+!backend/package-lock.json
+!backend/tsconfig.json
+!backend/tsconfig.build.json
+!backend/src
+!db/migrations

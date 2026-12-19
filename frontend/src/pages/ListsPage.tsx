@@ -29,7 +29,7 @@ export function ListsPage() {
     <>
       <h1>Lists</h1>
 
-      <form className="new-list" onSubmit={create}>
+      <form className="new-list" onSubmit={(event) => void create(event)}>
         <label>
           Name
           <input

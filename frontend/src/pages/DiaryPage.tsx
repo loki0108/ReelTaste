@@ -52,7 +52,7 @@ export function DiaryPage() {
               type="button"
               className="link-button"
               aria-label={`Delete entry for ${entry.title}`}
-              onClick={() => remove(entry)}
+              onClick={() => void remove(entry)}
             >
               Delete
             </button>

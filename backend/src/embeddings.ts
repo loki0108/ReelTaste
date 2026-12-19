@@ -28,7 +28,10 @@ export function movieText({ title, genres, overview }: PendingMovie): string {
 export async function embedMovies(
   pool: Pool,
   embed: Embed,
-  { batchSize = 32, onBatch = (_done: number) => {} } = {},
+  {
+    batchSize = 32,
+    onBatch,
+  }: { batchSize?: number; onBatch?: (done: number) => void } = {},
 ): Promise<number> {
   let done = 0;
 
@@ -61,7 +64,7 @@ export async function embedMovies(
     );
 
     done += rows.length;
-    onBatch(done);
+    onBatch?.(done);
   }
 }
 

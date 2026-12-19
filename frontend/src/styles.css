@@ -169,6 +169,15 @@ button:hover {
   color: var(--muted);
 }
 
+.site-footer h2 {
+  margin: 0;
+  font-size: inherit;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
 /* Login */
 
 .login {

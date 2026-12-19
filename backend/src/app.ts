@@ -52,7 +52,7 @@ export function buildApp(
   registerAuthRoutes(app, pool);
 
   // Routes registered in here need a login; the ones above don't
-  app.register(async (privateApp) => {
+  app.register((privateApp, _options, done) => {
     requireLogin(privateApp, pool);
     registerAccountRoutes(privateApp, pool);
     registerMovieRoutes(privateApp, pool, embed);
@@ -60,6 +60,7 @@ export function buildApp(
     registerListRoutes(privateApp, pool);
     registerDirectorRoutes(privateApp, pool);
     registerRecommendationRoutes(privateApp, pool);
+    done();
   });
 
   return app;

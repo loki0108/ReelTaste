@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Skips a large download that is only useful with an NVIDIA card
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: pgvector/pgvector:0.8.7-pg16
+        env:
+          # The example values, which are only used on this machine
+          POSTGRES_USER: reeltaste
+          POSTGRES_PASSWORD: reeltaste_dev
+          POSTGRES_DB: reeltaste
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U reeltaste"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: cp ../.env.example ../.env
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose --profile app build
+      - run: docker compose --profile app up -d --wait
+      - name: Register and open a private page through the web server
+        run: |
+          curl -fsS http://localhost:8080/ | grep -q ReelTaste
+          curl -fsS -c cookies -H "Content-Type: application/json" \
+            -d '{"username":"ci_user","password":"correct-horse"}' \
+            http://localhost:8080/api/auth/register
+          curl -fsS -b cookies http://localhost:8080/api/auth/me | grep ci_user
+      - if: failure()
+        run: docker compose --profile app logs

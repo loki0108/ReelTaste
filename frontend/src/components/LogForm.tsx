@@ -40,7 +40,7 @@ export function LogForm({ movieId, onSaved }: Props) {
   }
 
   return (
-    <form className="log-form" onSubmit={save}>
+    <form className="log-form" onSubmit={(event) => void save(event)}>
       <h2>Log this film</h2>
       <StarInput value={rating} onChange={setRating} />
       <label>

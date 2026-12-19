@@ -26,8 +26,8 @@ const THEMES = ["space", "heist", "romance"];
 
 // Stands in for the real model: one number per theme word, so texts that share
 // a theme are close. The last number keeps a text without any from being zero
-export const fakeEmbed: Embed = async (texts) =>
-  texts.map((text) => {
+export const fakeEmbed: Embed = (texts) => {
+  const embeddings = texts.map((text) => {
     const embedding = new Array<number>(384).fill(0);
     THEMES.forEach((theme, i) => {
       embedding[i] = text.toLowerCase().split(theme).length - 1;
@@ -35,6 +35,8 @@ export const fakeEmbed: Embed = async (texts) =>
     embedding[383] = 0.1;
     return embedding;
   });
+  return Promise.resolve(embeddings);
+};
 
 type Method = "GET" | "POST" | "DELETE";
 

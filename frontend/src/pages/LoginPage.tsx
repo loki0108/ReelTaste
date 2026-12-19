@@ -26,7 +26,7 @@ export function LoginPage({ onLogin }: { onLogin: (username: string) => void }) 
       <h1 className="logo">ReelTaste</h1>
       <p>Keep a film diary. Find out what your taste looks like.</p>
 
-      <form onSubmit={submit}>
+      <form onSubmit={(event) => void submit(event)}>
         <label>
           Username
           <input

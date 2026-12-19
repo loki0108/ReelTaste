@@ -2,6 +2,13 @@ import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { idParams, idSchema } from "../schemas.ts";
 
+type ListSummary = {
+  id: number;
+  name: string;
+  description: string | null;
+  movieCount: number;
+};
+
 const newListBody = {
   type: "object",
   required: ["name"],
@@ -36,7 +43,7 @@ export function registerListRoutes(app: FastifyInstance, pool: Pool): void {
   }
 
   app.get("/api/lists", async (request) => {
-    const { rows } = await pool.query(
+    const { rows } = await pool.query<ListSummary>(
       `SELECT l.id, l.name, l.description, COUNT(li.movie_id) AS "movieCount"
        FROM lists l
        LEFT JOIN list_items li ON li.list_id = l.id

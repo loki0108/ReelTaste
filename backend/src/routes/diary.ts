@@ -9,9 +9,20 @@ import {
 } from "../diary.ts";
 import { idParams } from "../schemas.ts";
 
+type DiaryRow = {
+  id: number;
+  watchedOn: string;
+  rating: number | null;
+  review: string | null;
+  movieId: number;
+  title: string;
+  releaseYear: number | null;
+  posterPath: string | null;
+};
+
 export function registerDiaryRoutes(app: FastifyInstance, pool: Pool): void {
   app.get("/api/diary", async (request) => {
-    const { rows } = await pool.query(
+    const { rows } = await pool.query<DiaryRow>(
       `SELECT d.id,
               d.watched_on AS "watchedOn",
               d.rating,

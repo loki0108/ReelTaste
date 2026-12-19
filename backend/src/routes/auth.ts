@@ -7,6 +7,7 @@ import {
   deleteSession,
   SESSION_DAYS,
 } from "../auth/sessions.ts";
+import { secureCookies } from "../config.ts";
 
 type Credentials = { username: string; password: string };
 
@@ -25,7 +26,7 @@ function setSessionCookie(reply: FastifyReply, token: string): void {
     path: "/",
     httpOnly: true, // JavaScript in the page can't read it
     sameSite: "lax", // other sites can't send it with their POST requests
-    secure: process.env.NODE_ENV === "production",
+    secure: secureCookies(),
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
 }

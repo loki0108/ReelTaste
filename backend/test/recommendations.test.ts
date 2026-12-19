@@ -19,8 +19,10 @@ const OTHER_SIMILAR = 7;
 
 let alice: Awaited<ReturnType<typeof registerUser>>;
 
+type Pick = { id: number; because: { id: number } };
+
 const picks = async (user: typeof alice) =>
-  (await user("GET", "/api/recommendations")).json();
+  (await user("GET", "/api/recommendations")).json<Pick[]>();
 const ids = (movies: { id: number }[]) => movies.map((movie) => movie.id);
 
 async function log(user: typeof alice, movieId: number, rating?: number) {
@@ -67,7 +69,7 @@ after(async () => {
 test("similar films beat popular ones; rare and disliked films stay out", async () => {
   const movies = await picks(alice);
   assert.deepEqual(ids(movies), [SIMILAR, BLOCKBUSTER]);
-  assert.deepEqual(movies[0].because, { id: LIKED, title: "Liked", rating: 5 });
+  assert.deepEqual(movies[0]?.because, { id: LIKED, title: "Liked", rating: 5 });
 });
 
 test("each pick names the liked film that led to it", async () => {
@@ -76,10 +78,7 @@ test("each pick names the liked film that led to it", async () => {
   await log(user, OTHER_LIKED, 5);
 
   const reasons = new Map(
-    (await picks(user)).map((movie: { id: number; because: { id: number } }) => [
-      movie.id,
-      movie.because.id,
-    ]),
+    (await picks(user)).map((movie) => [movie.id, movie.because.id]),
   );
   assert.equal(reasons.get(SIMILAR), LIKED);
   assert.equal(reasons.get(OTHER_SIMILAR), OTHER_LIKED);
@@ -154,8 +153,8 @@ test("taste profile: a few lucky films don't beat a consistent favourite", async
   await log(user, RARE, 5);
   await log(user, DISLIKED, 1);
 
-  const profile = (await user("GET", "/api/taste-profile")).json();
-  assert.deepEqual(profile, {
+  const profile = await user("GET", "/api/taste-profile");
+  assert.deepEqual(profile.json(), {
     genres: [
       { id: 1, name: "Drama", filmCount: 3, averageRating: 4.83 },
       { id: 2, name: "Comedy", filmCount: 2, averageRating: 3 },

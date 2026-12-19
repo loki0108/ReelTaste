@@ -22,7 +22,9 @@ export async function callApi<T = void>(
   if (response.status === 401) window.dispatchEvent(new Event(SESSION_EXPIRED));
 
   // The dev proxy answers without JSON when the backend isn't running
-  const error = await response.json().catch(() => null);
+  const error = (await response.json().catch(() => null)) as {
+    message?: string;
+  } | null;
   throw new Error(error?.message ?? "Can't reach the server. Is it running?");
 }
 

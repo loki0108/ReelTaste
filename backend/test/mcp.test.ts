@@ -20,6 +20,11 @@ const ORBIT_TWO = 4;
 
 const watchedOn = "2026-12-10";
 
+type Film = { id: number };
+type Director = { name: string; films: Film[] };
+type DirectorOptions = { options: { id: number; exampleFilms: string[] }[] };
+type Logged = { logged: boolean; movie: Film; options: Film[] };
+
 let alice: Awaited<ReturnType<typeof registerUser>>;
 let bob: typeof alice;
 
@@ -33,16 +38,16 @@ async function call(name: string, args: Record<string, unknown> = {}) {
   return { text: first.text, isError };
 }
 
-const callJson = async (name: string, args?: Record<string, unknown>) => {
+async function callJson<T>(name: string, args?: Record<string, unknown>) {
   const { text, isError } = await call(name, args);
   assert.equal(isError, false, text);
-  return JSON.parse(text);
-};
+  return JSON.parse(text) as T;
+}
 
 const diaryOf = async (user: typeof alice) =>
-  (await user("GET", "/api/diary")).json();
+  (await user("GET", "/api/diary")).json<Film[]>();
 
-const ids = (rows: { id: number }[]) => rows.map((row) => row.id);
+const ids = (rows: Film[]) => rows.map((row) => row.id);
 
 before(async () => {
   await pool.query(`
@@ -83,7 +88,7 @@ after(async () => {
 });
 
 test("search_by_vibe returns the closest films and respects the limit", async () => {
-  const movies = await callJson("search_by_vibe", {
+  const movies = await callJson<Film[]>("search_by_vibe", {
     description: "space",
     limit: 2,
   });
@@ -95,21 +100,21 @@ test("search_by_vibe returns the closest films and respects the limit", async ()
 });
 
 test("director_filmography prefers an exact name and lists the films", async () => {
-  const director = await callJson("director_filmography", { name: "ann lee" });
+  const director = await callJson<Director>("director_filmography", { name: "ann lee" });
   assert.equal(director.name, "Ann Lee");
   assert.deepEqual(ids(director.films), [ORBIT, ORBIT_TWO]);
 });
 
 test("director_filmography returns options for an ambiguous name", async () => {
-  const partial = await callJson("director_filmography", { name: "ann" });
+  const partial = await callJson<DirectorOptions>("director_filmography", { name: "ann" });
   assert.deepEqual(ids(partial.options), [1, 2]);
-  const namesakes = await callJson("director_filmography", {
+  const namesakes = await callJson<DirectorOptions>("director_filmography", {
     name: "Sam Park",
   });
   assert.deepEqual(ids(namesakes.options).sort(), [3, 4]);
-  assert.deepEqual(namesakes.options[0].exampleFilms, ["Emma"]);
+  assert.deepEqual(namesakes.options[0]?.exampleFilms, ["Emma"]);
 
-  const chosen = await callJson("director_filmography", { directorId: 4 });
+  const chosen = await callJson<Director>("director_filmography", { directorId: 4 });
   assert.deepEqual(ids(chosen.films), [EMMA_2020]);
 
   assert.ok((await call("director_filmography", { name: "Nobody" })).isError);
@@ -117,23 +122,23 @@ test("director_filmography returns options for an ambiguous name", async () => {
 });
 
 test("log_watch never guesses between films", async () => {
-  const ambiguous = await callJson("log_watch", { title: "Emma", watchedOn });
+  const ambiguous = await callJson<Logged>("log_watch", { title: "Emma", watchedOn });
   assert.equal(ambiguous.logged, false);
   assert.deepEqual(ids(ambiguous.options), [EMMA_1996, EMMA_2020]);
 
   // Only part of a title, even though a single film contains it
-  const partial = await callJson("log_watch", { title: "Orbit T", watchedOn });
+  const partial = await callJson<Logged>("log_watch", { title: "Orbit T", watchedOn });
   assert.equal(partial.logged, false);
   assert.deepEqual(ids(partial.options), [ORBIT_TWO]);
 
-  const wrongYear = await callJson("log_watch", {
+  const wrongYear = await callJson<Logged>("log_watch", {
     title: "Orbit",
     year: 1999,
     watchedOn,
   });
   assert.equal(wrongYear.logged, false);
 
-  const wrongId = await callJson("log_watch", {
+  const wrongId = await callJson<Logged>("log_watch", {
     title: "Orbit",
     movieId: EMMA_1996,
     watchedOn,
@@ -170,27 +175,27 @@ test("log_watch saves exactly what the diary API saves", async () => {
     { watchedOn: "2026-12-12", review: " " },
   ];
   for (const viewing of viewings) {
-    const result = await callJson("log_watch", { title: "orbit", ...viewing });
+    const result = await callJson<Logged>("log_watch", { title: "orbit", ...viewing });
     assert.equal(result.logged, true);
     assert.equal(result.movie.id, ORBIT);
     await bob("POST", "/api/diary", { movieId: ORBIT, ...viewing });
   }
 
   const withoutIds = async (user: typeof alice) =>
-    (await diaryOf(user)).map(({ id: _, ...entry }: { id: number }) => entry);
+    (await diaryOf(user)).map(({ id: _, ...entry }) => entry);
   assert.equal((await diaryOf(alice)).length, 3);
   assert.deepEqual(await withoutIds(alice), await withoutIds(bob));
 
   for (const user of [alice, bob]) {
-    const movie = (await user("GET", `/api/movies/${ORBIT}`)).json();
-    assert.equal(movie.myRating, 4.5);
+    const response = await user("GET", `/api/movies/${ORBIT}`);
+    assert.equal(response.json<{ myRating: number }>().myRating, 4.5);
   }
 });
 
 test("recommend_for_me uses this user's ratings and gives a reason", async () => {
   await pool.query("DELETE FROM diary_entries");
   await pool.query("DELETE FROM ratings");
-  const empty = await callJson("recommend_for_me");
+  const empty = await callJson<{ message: string }>("recommend_for_me");
   assert.match(empty.message, /No recommendations yet/);
 
   // Five fans who like both films link them
@@ -206,9 +211,9 @@ test("recommend_for_me uses this user's ratings and gives a reason", async () =>
   `);
   await callJson("log_watch", { movieId: ORBIT, watchedOn, rating: 5 });
 
-  const movies = await callJson("recommend_for_me", { limit: 5 });
+  const movies = await callJson<(Film & { because: { title: string } })[]>("recommend_for_me", { limit: 5 });
   assert.deepEqual(ids(movies), [ORBIT_TWO]);
-  assert.equal(movies[0].because.title, "Orbit");
+  assert.equal(movies[0]?.because.title, "Orbit");
 });
 
 test("the username must be set and exist", async () => {

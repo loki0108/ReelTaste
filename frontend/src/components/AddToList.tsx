@@ -32,7 +32,7 @@ export function AddToList({ movieId }: { movieId: number }) {
       <select
         aria-label="Add to a list"
         value=""
-        onChange={(event) => add(event.target.value)}
+        onChange={(event) => void add(event.target.value)}
       >
         <option value="">Add to a list…</option>
         {lists.map((list) => (

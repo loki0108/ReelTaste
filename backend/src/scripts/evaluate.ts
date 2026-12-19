@@ -54,11 +54,11 @@ const methods: Record<string, Method> = {
 
 // Settings to compare with --tune, on the validation split only
 const candidates: Record<string, Method> = Object.fromEntries([
-  ...[0.5, 0.6, 0.7, 0.8].map((penalty) => [
+  ...[0.5, 0.6, 0.7, 0.8].map((penalty): [string, Method] => [
     `Popularity penalty ${penalty}`,
     collaborativeFiltering(penalty),
   ]),
-  ...[0.1, 0.25, 0.5, 0.75].map((weight) => [
+  ...[0.1, 0.25, 0.5, 0.75].map((weight): [string, Method] => [
     `Hybrid, embedding weight ${weight}`,
     hybrid(weight),
   ]),

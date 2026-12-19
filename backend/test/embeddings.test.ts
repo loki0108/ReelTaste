@@ -83,7 +83,7 @@ test("embedding works in batches and resumes after a failure", async () => {
   assert.equal(embedded.length, 5);
   assert.equal(await run(), 0);
 
-  const { rows } = await pool.query(
+  const { rows } = await pool.query<{ id: number }>(
     "SELECT id FROM movies WHERE embedding IS NULL",
   );
   assert.deepEqual(ids(rows), [WAITING_FOR_TMDB]);
@@ -92,11 +92,11 @@ test("embedding works in batches and resumes after a failure", async () => {
 test("vibe search returns the closest films first", async () => {
   const response = await alice("GET", "/api/movies/vibe?search=space%20romance");
   assert.equal(response.statusCode, 200);
-  const movies = response.json();
-  assert.equal(movies[0].id, SPACE_ROMANCE);
-  assert.equal(movies.at(-1).id, HEIST);
+  const movies = response.json<{ id: number }[]>();
+  assert.equal(movies[0]?.id, SPACE_ROMANCE);
+  assert.equal(movies.at(-1)?.id, HEIST);
   assert.equal(movies.length, 5);
-  assert.deepEqual(Object.keys(movies[0]), [
+  assert.deepEqual(Object.keys(movies[0] ?? {}), [
     "id",
     "title",
     "releaseYear",

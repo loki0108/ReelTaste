@@ -28,5 +28,5 @@ export const embedLocally: Embed = async (texts) => {
   });
   const extract = await model;
   const output = await extract(texts, { pooling: "mean", normalize: true });
-  return output.tolist();
+  return output.tolist() as number[][];
 };

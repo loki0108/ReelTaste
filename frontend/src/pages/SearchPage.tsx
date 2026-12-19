@@ -22,7 +22,7 @@ export function SearchPage() {
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const q = String(form.get("q")).trim();
+    const q = (form.get("q") as string).trim();
     const vibe = form.get("mode") === "vibe";
     setParams({ ...(q && { q }), ...(vibe && { mode: "vibe" }) });
   }
