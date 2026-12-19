@@ -2,7 +2,8 @@ import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import type { Embed } from "../embedder.ts";
 import { moreLikeThis, searchByVibe } from "../embeddings.ts";
-import { escapeLike, idParams, searchQuery } from "../schemas.ts";
+import { searchMovies } from "../movies.ts";
+import { idParams, searchQuery } from "../schemas.ts";
 
 const VIBE_RESULTS = 20;
 const SIMILAR_FILMS = 5;
@@ -15,27 +16,7 @@ export function registerMovieRoutes(
   app.get<{ Querystring: { search: string } }>(
     "/api/movies",
     { schema: { querystring: searchQuery } },
-    async (request) => {
-      const term = escapeLike(request.query.search.trim().toLowerCase());
-
-      // Titles that start with the term come first, then the most rated
-      const { rows } = await pool.query(
-        `SELECT m.id,
-                m.title,
-                m.release_year AS "releaseYear",
-                m.poster_path AS "posterPath"
-         FROM movies m
-         LEFT JOIN ratings r ON r.movie_id = m.id
-         WHERE LOWER(m.title) LIKE $1 ESCAPE '\\'
-         GROUP BY m.id, m.title, m.release_year, m.poster_path
-         ORDER BY CASE WHEN LOWER(m.title) LIKE $2 ESCAPE '\\' THEN 0 ELSE 1 END,
-                  COUNT(r.user_id) DESC,
-                  m.id
-         LIMIT 20`,
-        [`%${term}%`, `${term}%`],
-      );
-      return rows;
-    },
+    (request) => searchMovies(pool, request.query.search),
   );
 
   app.get<{ Querystring: { search: string } }>(

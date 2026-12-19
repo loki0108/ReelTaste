@@ -13,6 +13,7 @@
     "import:tmdb": "node --env-file=../.env src/scripts/import-tmdb.ts",
     "embed": "node --env-file=../.env src/scripts/embed.ts",
     "evaluate": "node --env-file=../.env src/scripts/evaluate.ts",
+    "mcp": "node --env-file=../.env src/scripts/mcp.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --env-file=../.env --test --test-concurrency=1 test/*.test.ts",
     "build": "tsc -p tsconfig.build.json",
@@ -21,11 +22,13 @@
   "dependencies": {
     "@fastify/cookie": "^11.1.6",
     "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/server": "^2.6.0",
     "csv-parse": "^7.0.3",
     "fastify": "^5.12.10",
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "typescript": "^7.1.2"

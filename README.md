@@ -9,6 +9,7 @@ A movie diary with recommendations that explain themselves and are measured offl
 - **Backend:** Node.js, TypeScript, Fastify
 - **Database:** PostgreSQL 16 with pgvector, plain SQL
 - **Embeddings:** all-MiniLM-L6-v2, run locally with transformers.js
+- **AI assistants:** MCP server with the official TypeScript SDK
 - **Infrastructure:** Docker Compose
 
 ## Run locally
@@ -111,11 +112,39 @@ npm run evaluate
 npm run evaluate -- --tune
 ```
 
+## Use it from an AI assistant (MCP)
+
+The MCP server lets an assistant use ReelTaste through four tools. It runs on your machine and talks over stdin and stdout.
+
+| Tool | What it does |
+|---|---|
+| `search_by_vibe` | Finds films from a description |
+| `director_filmography` | Lists a director's films with average ratings |
+| `recommend_for_me` | Recommends films, with the reason for each |
+| `log_watch` | Adds a viewing to your diary, with the same rules as the app |
+
+If a title or name matches several films or directors, the tools return the options. `log_watch` saves nothing unless exactly one film matches.
+
+**Try it with MCP Inspector on Windows**
+
+1. Register in the app, then set `REELTASTE_USERNAME` in `.env` to that username. The server acts as this user, with no password, so only run it on your own machine.
+2. Start the database: `docker compose up -d --wait`
+3. In PowerShell, open the Inspector. It needs Node.js 24.22.1+ or 26.12.1+:
+
+   ```powershell
+   cd backend
+   npx.cmd @modelcontextprotocol/inspector npm.cmd run --silent mcp
+   ```
+
+4. In the page that opens, turn on the switch next to `npm.cmd` to connect, then open **Tools**, pick one and press **Execute Tool**. `log_watch` writes to your real diary.
+
+`--silent` matters: without it, npm prints a header to stdout, which is reserved for the protocol. Press Ctrl+C to stop.
+
 ## Project structure
 
 | Folder | Contents |
 |---|---|
-| `backend/` | REST API and import scripts |
+| `backend/` | REST API, MCP server and import scripts |
 | `db/` | SQL migrations and local data |
 | `frontend/` | React app (coming later) |
 
